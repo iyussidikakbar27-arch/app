@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b2427">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Portal">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b2427; overflow: hidden; font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; color: #f1f8f6; }
+  #portal { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #FFFDF7;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+  #gerbang { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  #gerbang[hidden] { display: none; }
+  #gerbang form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
+  #gerbang .ikon { width: 56px; height: 56px; border-radius: 16px; border: 3px solid #f1f8f6; display: grid; place-items: center; box-shadow: 5px 5px 0 #ff8a3d; margin-bottom: 6px; }
+  #gerbang label { font-weight: 700; font-size: 14px; }
+  #gerbang input { font: 700 18px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; padding: 12px 14px; border-radius: 12px;
+                   border: 2px solid #f1f8f6; background: #0c2726; color: #f1f8f6; outline: none; }
+  #gerbang input:focus { border-color: #ff8a3d; box-shadow: 3px 3px 0 #ff8a3d; }
+  #gerbang button { font: 800 15px/1 system-ui, sans-serif; padding: 13px; border-radius: 12px; border: 2px solid #f1f8f6; background: #ff8a3d; color: #111827;
+                    box-shadow: 4px 4px 0 #f1f8f6; cursor: pointer; }
+  #gerbang button:active { transform: translate(3px, 3px); box-shadow: none; }
+  #gerbang button:disabled { opacity: .6; cursor: wait; }
+  #pesan { min-height: 20px; font-size: 13px; color: #fca5a5; }
+  #luring { display: none; position: fixed; inset: 0; z-index: 3; background: #0b2427; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+</style>
+</head>
+<body>
+<div id="gerbang" hidden>
+  <form id="f" autocomplete="off">
+    <div class="ikon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f1f8f6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <label for="kode">Kode akses</label>
+    <input id="kode" name="kode" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required>
+    <button id="b" type="submit">Buka</button>
+    <div id="pesan" role="alert"></div>
+  </form>
+</div>
+<div id="luring"><div><b>Tidak ada koneksi internet</b><br><button onclick="location.reload()" style="margin-top:12px">Coba lagi</button></div></div>
+<iframe id="portal" title="Portal" allow="clipboard-read; clipboard-write; geolocation" referrerpolicy="no-referrer"></iframe>
+<script>
+(function () {
+  var B = {"v":1,"n":600000,"s":"hJbBbeAqqSnJQXLT0/vGxw==","i":"DKUq7dOGVXgnNurM","c":"+I6jeeg3qYtmoqbxz4BbeYKU6axjgLi6RwJD6n5rFl2HF9ucNjGiYqDBxY1XBGzMjLPmRCOo7ulm7y1PL7XA3jtkZZYP6BQIixtEK8VnRWaYdDjEOYAle/xTY6ND1xsRu39XFnL9Fk7zyDnH4S/RWnpSx05xB4zC8N1RuWen/L5U9zdAsp9Kpwp3WvPPmJlEN8cSyjrSsQ9l9QR7+xAuNPp+r/y8iD1fU9WD"}, KEY = 'pa1';
+  var f = document.getElementById('portal'), g = document.getElementById('gerbang');
+  function buka(u) { g.hidden = true; f.style.display = 'block'; f.src = u; }
+  function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  async function urai(kode) {
+    var k = kode.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var bahan = await crypto.subtle.importKey('raw', new TextEncoder().encode(k), 'PBKDF2', false, ['deriveKey']);
+    var kunci = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(B.s), iterations: B.n, hash: 'SHA-256' }, bahan, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var isi = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(B.i) }, kunci, b64(B.c));
+    return JSON.parse(new TextDecoder().decode(isi)).u;
+  }
+  var simpan = null; try { simpan = localStorage.getItem(KEY); } catch (e) {}
+  if (simpan && /^https:\/\/script\.google\.com\/macros\/s\//.test(simpan)) buka(simpan); else { g.hidden = false; document.getElementById('kode').focus(); }
+  document.getElementById('f').addEventListener('submit', async function (ev) {
+    ev.preventDefault(); var btn = document.getElementById('b'), p = document.getElementById('pesan');
+    btn.disabled = true; btn.textContent = 'Memeriksa...'; p.textContent = '';
+    try { var u = await urai(document.getElementById('kode').value); try { localStorage.setItem(KEY, u); } catch (e) {} buka(u); }
+    catch (e) { p.textContent = 'Kode akses salah.'; await new Promise(function (r) { setTimeout(r, 1200); }); }
+    btn.disabled = false; btn.textContent = 'Buka';
+  });
+  function cekLuring() { document.getElementById('luring').style.display = navigator.onLine ? 'none' : 'flex'; }
+  addEventListener('online', function () { cekLuring(); }); addEventListener('offline', cekLuring); cekLuring();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
