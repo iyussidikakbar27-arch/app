@@ -59,8 +59,15 @@
     var isi = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(B.i) }, kunci, b64(B.c));
     return JSON.parse(new TextDecoder().decode(isi)).u;
   }
+  function tampilGerbang(pesan) { g.hidden = false; if (pesan) document.getElementById('pesan').textContent = pesan; document.getElementById('kode').focus(); }
   var simpan = null; try { simpan = localStorage.getItem(KEY); } catch (e) {}
-  if (simpan && /^https:\/\/script\.google\.com\/macros\/s\//.test(simpan)) buka(simpan); else { g.hidden = false; document.getElementById('kode').focus(); }
+  /* Link undangan: kode dibawa setelah tanda # (tidak pernah dikirim ke server), lalu langsung dihapus dari alamat. */
+  var undangan = (location.hash || '').replace(/^#/, '');
+  if (undangan) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    urai(decodeURIComponent(undangan)).then(function (u) { try { localStorage.setItem(KEY, u); } catch (e) {} buka(u); })
+      .catch(function () { if (simpan && /^https:\/\/script\.google\.com\/macros\/s\//.test(simpan)) buka(simpan); else tampilGerbang('Link undangan tidak berlaku. Minta link baru ke Admin.'); });
+  } else if (simpan && /^https:\/\/script\.google\.com\/macros\/s\//.test(simpan)) buka(simpan); else tampilGerbang();
   document.getElementById('f').addEventListener('submit', async function (ev) {
     ev.preventDefault(); var btn = document.getElementById('b'), p = document.getElementById('pesan');
     btn.disabled = true; btn.textContent = 'Memeriksa...'; p.textContent = '';

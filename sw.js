@@ -1,6 +1,6 @@
 /* Service worker: menyimpan cangkang aplikasi (halaman, ikon, manifest).
    Isi aplikasi tidak disimpan. */
-var CACHE = 'portal-v1';
+var CACHE = 'portal-v2';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './favicon-32.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './maskable-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
